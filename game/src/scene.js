@@ -26,7 +26,7 @@
     bram: { x: 1085, y: 455, w: 160, h: 105 },
     boat: { x: 1065, y: 510, w: 200, h: 40 },
     // The pigment palette table, bottom-left of the scene.
-    paletteTable: { x: 90, y: 480, w: 240, h: 70 },
+    paletteTable: { x: 90, y: 492, w: 240, h: 70 },
     paletteOverlay: { x: 330, y: 150, w: 620, h: 380 },
     // Hotspot pills (label + ring target).
     hotspots: {
@@ -36,11 +36,11 @@
     },
     // The five ingredient jars on the palette overlay.
     ingredients: {
-      water: { x: 380, y: 240, w: 150, h: 90, name: 'River Water', color: '#3f8f9e' },
-      sky: { x: 560, y: 240, w: 150, h: 90, name: 'Dawn Sky', color: '#7fb3d5' },
-      sunpetal: { x: 740, y: 240, w: 150, h: 90, name: 'Sun Petal', color: '#f2b705' },
-      goldleaf: { x: 470, y: 360, w: 150, h: 90, name: 'Gold Leaf', color: '#e8a81c' },
-      coat: { x: 650, y: 360, w: 150, h: 90, name: "Ferryman's Coat", color: '#b03a2e' }
+      water: { x: 380, y: 240, w: 150, h: 80, name: 'River Water', color: '#3f8f9e' },
+      sky: { x: 560, y: 240, w: 150, h: 80, name: 'Dawn Sky', color: '#7fb3d5' },
+      sunpetal: { x: 740, y: 240, w: 150, h: 80, name: 'Sun Petal', color: '#f2b705' },
+      goldleaf: { x: 470, y: 350, w: 150, h: 80, name: 'Gold Leaf', color: '#e8a81c' },
+      coat: { x: 650, y: 350, w: 150, h: 80, name: "Ferryman's Coat", color: '#b03a2e' }
     },
     inventorySlots: {
       brush: { x: 330, y: 730, w: 220, h: 58, name: 'Flat Brush' },

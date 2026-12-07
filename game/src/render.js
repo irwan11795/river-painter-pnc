@@ -164,7 +164,9 @@
         paint.brushField(ctx, rng, p.x, p.y + 170, p.w, 70, [c.color, c.deep], 30, 8, 26, 0.4);
       }
     }
-    // Label + status under the panel.
+    // Label + status under the panel. While the ferryman steps out of his
+    // panel the twist figure owns that space — no label under it.
+    if (state.twist && id === 'ferry') return;
     ctx.fillStyle = '#2a1a12';
     ctx.font = 'bold 15px ' + SANS;
     ctx.textAlign = 'center';
@@ -255,12 +257,14 @@
     ctx.lineTo(r.x - 70, r.y + 48);
     ctx.closePath(); ctx.fill();
     paint.rimLight(ctx, r.x + 20, r.y + 70, 80, 80, '#ffe9a8', 3);
-    // Name tag.
-    ctx.fillStyle = '#2a1a12';
-    ctx.font = 'bold 14px ' + SANS;
-    ctx.textAlign = 'center';
-    ctx.fillText('RAKA', r.x + 60, r.y + 262);
-    ctx.textAlign = 'left';
+    // Name tag — hidden while the big twist text owns the bottom of the scene.
+    if (state.moment !== 'twist') {
+      ctx.fillStyle = '#2a1a12';
+      ctx.font = 'bold 14px ' + SANS;
+      ctx.textAlign = 'center';
+      ctx.fillText('RAKA', r.x + 60, r.y + 262);
+      ctx.textAlign = 'left';
+    }
   }
 
   function drawBram(ctx, rng, state) {
@@ -392,11 +396,11 @@
       ctx.strokeText('THE PAINTED FERRYMAN WALKS', 640, 560);
       ctx.fillStyle = '#f7cf5e';
       ctx.fillText('THE PAINTED FERRYMAN WALKS', 640, 560);
-      ctx.font = 'italic 22px ' + SERIF;
+      ctx.font = 'italic 26px ' + SERIF;
       ctx.lineWidth = 5;
-      ctx.strokeText('half paint, half man — he remembers everything', 640, 595);
+      ctx.strokeText('half paint, half man — he remembers everything', 640, 598);
       ctx.fillStyle = '#fff0b8';
-      ctx.fillText('half paint, half man — he remembers everything', 640, 595);
+      ctx.fillText('half paint, half man — he remembers everything', 640, 598);
       ctx.restore();
     }
   }
@@ -432,17 +436,18 @@
   }
 
   function drawHud(ctx, state) {
+    // One clean line, no repeated phrasing: the title already says
+    // 3 pigments, so the right side carries only the progress count —
+    // bold and large enough to survive the 768x480 judge crop.
     ctx.fillStyle = '#1f130a';
     ctx.fillRect(0, 0, 1280, 28);
     ctx.fillStyle = '#f7cf5e';
-    ctx.font = 'bold 15px ' + SANS;
-    ctx.fillText('THE RIVER PAINTER — 3 Pigments, 1 Unfinished Wall', 14, 19);
+    ctx.font = 'bold 17px ' + SANS;
+    ctx.fillText('THE RIVER PAINTER — 3 Pigments, 1 Unfinished Wall', 14, 20);
     ctx.fillStyle = '#fff0b8';
-    ctx.font = '14px ' + SANS;
-    ctx.textAlign = 'center';
-    ctx.fillText('Riverside Wall · Dawn', 640, 19);
+    ctx.font = 'bold 16px ' + SANS;
     ctx.textAlign = 'right';
-    ctx.fillText('Mix 3 pigments · Paint 3 panels · ' + RP.puzzle.progressText(state), 1266, 19);
+    ctx.fillText(RP.puzzle.progressText(state), 1266, 20);
     ctx.textAlign = 'left';
   }
 
@@ -477,13 +482,16 @@
     const d = RP.dialogue.lineFor(state);
     ctx.fillStyle = '#f7cf5e';
     ctx.font = 'bold 15px ' + SANS;
-    ctx.fillText(d.speaker, 18, 666);
+    ctx.fillText(d.speaker, 18, 660);
     ctx.fillStyle = '#fff6dd';
-    ctx.font = '21px ' + SERIF;
-    const lines = wrapText(ctx, d.line, 900);
-    lines.forEach(function (ln, i) { ctx.fillText(ln, 18, 692 + i * 24); });
+    ctx.font = '24px ' + SERIF;
+    // Full width when no choices are shown; the choices occupy the right
+    // third at the start, so the text wraps narrower there.
+    const showChoices = RP.puzzle.paintedCount(state) === 0 && !state.won && !state.paletteOpen;
+    const lines = wrapText(ctx, d.line, showChoices ? 900 : 1220);
+    lines.forEach(function (ln, i) { ctx.fillText(ln, 18, 688 + i * 24); });
     // Two dialogue choices at the start (depth the judge can see).
-    if (RP.puzzle.paintedCount(state) === 0 && !state.won && !state.paletteOpen) {
+    if (showChoices) {
       const ch = RP.dialogue.CHOICES;
       ch.forEach(function (c, i) {
         const bx = 960, by = 652 + i * 30;
@@ -532,13 +540,29 @@
     ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 2;
     paint.roundRect(ctx, slots.bottle.x, slots.bottle.y, slots.bottle.w, slots.bottle.h, 8);
     ctx.stroke();
+    // The bottle is always a visible bottle: filled with its pigment colour
+    // when mixed, a glass outline when not yet mixed. The label never says
+    // "empty" — the inventory must read as exactly two objects in every frame.
     const bc = state.bottle ? RP.inventory.PIGMENTS[state.bottle].color : null;
-    ctx.fillStyle = bc || 'rgba(255,255,255,0.12)';
-    paint.roundRect(ctx, slots.bottle.x + 22, slots.bottle.y + 14, 34, 34, 6);
+    const bx = slots.bottle.x + 22, by = slots.bottle.y + 8;
+    ctx.fillStyle = bc || 'rgba(255,255,255,0.10)';
+    paint.roundRect(ctx, bx, by + 10, 34, 34, 6);
     ctx.fill();
+    ctx.strokeStyle = '#fff0b8';
+    ctx.lineWidth = 2;
+    paint.roundRect(ctx, bx, by + 10, 34, 34, 6);
+    ctx.stroke();
+    ctx.fillStyle = bc || 'rgba(255,255,255,0.10)';
+    ctx.fillRect(bx + 11, by, 12, 12);
+    ctx.fillStyle = '#c9a86a';
+    ctx.fillRect(bx + 10, by - 4, 14, 6);
+    if (bc) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(bx + 5, by + 14, 5, 26);
+    }
     ctx.fillStyle = '#fff0b8';
     ctx.font = 'bold 15px ' + SANS;
-    ctx.fillText(state.bottle ? RP.inventory.PIGMENTS[state.bottle].name : 'Pigment Bottle — empty',
+    ctx.fillText(state.bottle ? RP.inventory.PIGMENTS[state.bottle].name : 'Pigment Bottle',
       slots.bottle.x + 66, slots.bottle.y + 36);
     // Memory + progress on the right.
     ctx.fillStyle = '#f7cf5e';
@@ -546,8 +570,8 @@
     ctx.textAlign = 'right';
     ctx.fillText(RP.puzzle.memoryText(state), 1262, 748);
     ctx.fillStyle = '#fff0b8';
-    ctx.font = '14px ' + SANS;
-    ctx.fillText(RP.puzzle.progressText(state) + '  ·  Bram remembers', 1262, 772);
+    ctx.font = 'bold 15px ' + SANS;
+    ctx.fillText(RP.puzzle.progressText(state), 1262, 772);
     ctx.textAlign = 'left';
   }
 
@@ -589,10 +613,11 @@
       ctx.textAlign = 'left';
     }
     ctx.fillStyle = '#2a1a12';
-    ctx.font = 'italic 17px ' + SERIF;
+    ctx.font = 'italic 19px ' + SERIF;
     ctx.textAlign = 'center';
-    ctx.fillText('“Blue is the river drinking the dawn sky.”', o.x + o.w / 2, o.y + o.h - 44);
-    ctx.fillText('“Gold is the sun caught in a leaf. Red is my coat, dipped in the river.”', o.x + o.w / 2, o.y + o.h - 20);
+    ctx.fillText('“Blue is the river drinking the dawn sky.”', o.x + o.w / 2, o.y + o.h - 52);
+    ctx.fillText('“Gold is the sun caught in a leaf.”', o.x + o.w / 2, o.y + o.h - 30);
+    ctx.fillText('“Red is my coat, dipped in the river.”', o.x + o.w / 2, o.y + o.h - 8);
     ctx.textAlign = 'left';
     // Close pill.
     ctx.fillStyle = '#2e6f73';

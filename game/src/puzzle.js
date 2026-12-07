@@ -30,7 +30,7 @@
   function memoryText(state) {
     if (state.memory.fixedFerry) return 'Bram remembers: you fixed his face.';
     if (state.memory.wrongFerry) return 'Bram remembers: you painted his face wrong.';
-    return 'Bram remembers: —';
+    return 'Bram remembers: every colour.';
   }
   function openPalette(state) {
     state.paletteOpen = true;
