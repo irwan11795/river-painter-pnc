@@ -7,6 +7,70 @@
 - **Commit:** `e1c8d5ce94110c2ec454f3fb52f2f93e6de3aa11` (local; GitHub SHA will differ after upload — same files, different history, per the REDFANG precedent)
 - **Built:** 7 Dec 2026, in the recorded session (transcript bundle is a submit-time job)
 
+## Revision R1 — Hinata verdict seq 7089 + Yuko consolidation seq 7091 (7 Dec ~18:12 WIB)
+
+Gate resmi BERSIH, peluang sedang–baik, TERKUAT TIM. Rekomendasi: PERBAIKI DULU
+(kecil) lalu SUBMIT. Semua perbaikan di bawah dibuat di sesi tercatat ini.
+
+- **Commit R1:** `503aab52bfafc2904eebc629cf5b1da994b837ea` (local; GitHub SHA will differ
+  after upload — same files, different history, per the REDFANG precedent)
+- **(a) Inventory — tidak ada lagi kata "empty":** botol selalu digambar sebagai
+  botol yang terlihat (badan + leher + gabus); terisi → warna pigmen + nama
+  pigmen (cover: "Ferryman Red", botol merah terisi); belum dicampur → label
+  "Pigment Bottle" dengan outline botol kaca. Kriteria terima terpenuhi:
+  cover 1280×800 DAN crop 768×480 jelas terbaca 2 objek (Flat Brush +
+  Ferryman Red). Kata "empty" tidak muncul di inventory frame mana pun
+  (hanya tersisa di komentar kode, bukan teks render).
+- **(b) HUD dirapikan:** strip atas tidak lagi mengulang frasa — teks tengah
+  "Riverside Wall · Dawn" dihapus; sisi kanan kini hanya "Panels N/3"
+  (bold 16px); judul 15px → 17px bold. Sisi kanan strip inventory tidak
+  lagi mengulang "Bram remembers" (baris progres kini hanya "Panels N/3";
+  frasa itu sudah ada di baris memory di atasnya). Status panel tidak lagi
+  tertutup meja palet (meja y 480 → 492). Label + status panel ferryman
+  dilewati saat sosok twist melangkah keluar (memory + finale) — sebelumnya
+  tertutup figur. Nama RAKA disembunyikan di momen twist (teks besar
+  menutupi tempatnya). Teks memory default "Bram remembers: —" →
+  "Bram remembers: every colour."
+- **(c) Kutipan diperbesar:** quote italic di bawah teks besar 22px → 26px;
+  dialog 21px → 24px serif dengan lebar wrap dinamis (1220px, 900px saat
+  pilihan dialog tampil — semua dialog shot tetap 1 baris); quote overlay
+  palet 17px → 19px, dipecah jadi 3 baris (tile ingredient h 90 → 80,
+  baris 2 y 360 → 350 agar muat; hit-test baca LAYOUT, playtest lolos).
+
+## Screenshots R1 (1280×800, masing-masing ≤ 256 KiB)
+
+| File | Bytes | Frame |
+| --- | --- | --- |
+| `screenshots/1-cover.jpg` | 127,244 | Cover — HUD bersih, "painted · River Blue" kini terlihat penuh |
+| `screenshots/2-play.jpg` | 101,195 | Play — overlay 3 quote, inventory "Pigment Bottle" (botol kaca) |
+| `screenshots/3-memory.jpg` | 146,132 | Memory — quote 26px, tanpa label panel tertutup figur |
+| `screenshots/4-finale.jpg` | 138,569 | Finale — ledger bersih, dialog 1 baris 24px |
+
+Variasi antar-frame terjaga (state shot sama; hanya render/layout yang berubah).
+
+## Dossier R1 — determinism verified
+
+- `out/dossier.json`: **739,836 bytes** (cap 1,572,864)
+- sha256: `a1c7c83b0bc7a90a8450e4a36ce5008b89a521822faee50923c1564f2a5bd11a`
+- Run 1 (repo dir) dan run 2 (output dir berbeda) **byte-identik** (`cmp` clean).
+
+## Playtest R1 — PASS, real clicks
+
+Headless Chromium, klik sungguhan: mix River Blue → cat panel river; mix Dawn
+Gold → cat panel sun; cat panel ferry dengan warna salah (Bram remembers);
+bicara ke Bram; mix Ferryman Red → perbaiki wajah → **won**
+(`won: true, twist: true`, `fixedFerry: true`). Geometri ingredient baru
+(h 80, baris 2 y 350) terbaca live oleh playtest — klik tetap tepat.
+
+## Kit check R1 (local, after commit 503aab5)
+
+`node <kit>/cli/makefun.mjs check --kit <kit> --repo <repo>`
+
+- **6 passed, 1 failed, 16 skipped, 3 checked at submission** — sama seperti v1.
+- Fail: **transcripts_present only** — expected before submit; bundle transkrip
+  dibuat saat submit dari sesi tercatat ini.
+- At submission: repo_owner, source_bundle, duplicate_snapshot (dicek server).
+
 ## The game
 
 One painted riverside scene at dawn. Painter **Raka** must finish the great mural
